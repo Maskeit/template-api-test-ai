@@ -1,0 +1,49 @@
+# Prueba LOCAL de la imagen de tu marca (NO es para producción).
+# En un servidor (Coolify, VPS) no uses este archivo: la plataforma descarga la imagen sola.
+#
+# Uso:
+#   1. cp .env.example .env   y rellena las variables (ver README)
+#   2. docker login ghcr.io -u <usuario> (con un token classic con read:packages)
+#   3. docker compose pull app && docker compose up
+#
+# Variables que lee este archivo (ponlas en .env junto a este archivo):
+#   IMAGE     = ghcr.io/<usuario-en-minusculas>/<nombre-del-repo>
+#   APP_TAG   = latest (por defecto) o el hash de un build concreto
+#   PLATFORM  = linux/amd64 (por defecto; es lo que construye el workflow)
+#   AUTH_SECRET
+#   ADMIN_EMAIL
+#   ADMIN_PASSWORD
+#   UPSTREAM_TIMEOUT_MS
+
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: app
+      POSTGRES_PASSWORD: app
+      POSTGRES_DB: app
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U app -d app"]
+      interval: 3s
+      timeout: 3s
+      retries: 10
+
+  app:
+    image: ${IMAGE}:${APP_TAG:-latest}
+    # En Mac con Apple Silicon (arm64) corre la imagen amd64 con emulación.
+    platform: ${PLATFORM:-linux/amd64}
+    ports:
+      - "3000:3000"
+    depends_on:
+      db:
+        condition: service_healthy
+    env_file:
+      - .env
+    environment:
+      # El host es "db" (nombre del servicio), no localhost.
+      DATABASE_URL: postgresql://app:app@db:5432/app?schema=public
+
+volumes:
+  pgdata:
