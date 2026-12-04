@@ -16,12 +16,12 @@ permissions:
   packages: write
 
 env:
-  CORE_REPO: Maskeit/nextjs-codealeai
-  # Para fijar versión, cambia main por un tag (ej. v1.0.0)
+  CORE_REPO: Maskeit/nextjs-codealeai  
   CORE_REF: ${{ inputs.core_ref || 'v0.2.0' }}
 
 jobs:
   build-and-push:
+    if: ${{ !github.event.repository.is_template }}
     runs-on: ubuntu-latest
     steps:
       - name: Checkout marca (este repo)
