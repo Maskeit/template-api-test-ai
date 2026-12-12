@@ -17,7 +17,7 @@ permissions:
 
 env:
   CORE_REPO: Maskeit/nextjs-codealeai  
-  CORE_REF: ${{ inputs.core_ref || 'v0.2.0' }}
+  CORE_REF: ${{ inputs.core_ref || 'v0.2.1' }}
 
 jobs:
   build-and-push:
